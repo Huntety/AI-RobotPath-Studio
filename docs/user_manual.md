@@ -66,7 +66,6 @@ STL/OBJ는 URDF 상대경로와 mesh scale을 사용한다. GUI의 package:// �
 Python loader에서는 명시적인 package_dirs 매핑을 전달할 수 있다.
 mesh당 100MB, 200만 삼각형 제한이 있다. inertial/dynamics는 사용하지 않는다.
 
-## 검증
 ## IK / 충돌 탭
 오른쪽 탭에서 IK / 충돌을 선택한다. 아래의 검사/허용 쌍 설정은 패널을 스크롤해서 볼 수 있다.
 현재 TCP 또는 선택 객체를 누르면 World 목표가 입력된다. 위치 mm/회전 degree를 직접 수정한 뒤

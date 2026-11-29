@@ -2,7 +2,7 @@
 
 기준일: 2026-11-30 (Asia/Seoul)
 
-## Phase 3: Task 3.1~3.3 완료 / 3.4 배포 검증
+## Phase 3: Task 3.1~3.4 구현·검증 완료 (0.3.0)
 - 사용자 Phase 3 시작 승인. feature/phase-03-kinematics-collision에서 진행한다.
 - Jacobian/수치 IK/관절 한계/특이점 핵심 구현, 관련 36 tests 통과(2.37s), Ruff 통과.
 - FCL 자기·환경·부착물 충돌/거리/중간 구간 핵심 구현. headless 99 passed (7.25s).
@@ -10,9 +10,13 @@
 - GUI 목표/IK/현재·구간 검사/시각화·무효화 구현. 전체 124 passed (25.19s), Ruff/pip check 통과.
 - CAD 재질별 표면의 내부 충돌 누락을 링크 단위 convex solid로 보완했다.
   재현 테스트 포함 최종 전체 125 passed (25.343s), 실패/오류/skip 0.
-- 다음: Windows 0.3.0/wheel 배포 검증과 최종 릴리스.
+- Windows 0.3.0: Python/venv/Qt 경로 없는 외부 cwd에서 S922/13 actors/5객체,
+  저장·복원/Undo·Redo/IK 수렴/충돌 complete/구간 complete 통과. FCL DLL/라이선스 포함.
+- wheel 0.3.0의 소스 경로 없는 별도 폴더 FK/IK/FCL/구간/프로젝트 검사 통과.
 - Windows PyBullet/Coal wheel은 없고 python-fcl 0.7.0.11 설치·거리·pip check는 통과했다.
-- 기존 0.2.0 실행 파일은 Phase 2이며 Phase 3 배포본은 최종 통합 때 생성한다.
+- 현재 dist/RobotStudioAI는 0.3.0이다. EXE hash/크기/CPU 성능은 docs/phase_03.md 참조.
+- Task Commit: 3.1 f7834eb, 3.2 d261b97, 3.3 5fbe033, CAD 보완 9e9eb37 원격 확인.
+- 최종 Task 3.4 SHA는 완료 보고 및 v0.3.0 tag로 식별한다. 원격 CI는 PR #5/Actions 참조.
 - 상세 알고리즘/한계: docs/phase_03.md. Phase 4는 승인 전이다.
 
 ## README 지속 갱신 요청

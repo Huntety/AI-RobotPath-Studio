@@ -29,6 +29,25 @@ assert generic_config_path().is_relative_to(sys.argv[1])
 settings, model = load_settings(generic_config_path())
 actual = TreeKinematics().forward(model, [0]*6, settings.robot.tool_link)
 np.testing.assert_allclose(actual.tcp[:3,3], [.85,0,.30], atol=1e-12)
+from robotstudio_ai.core.inverse_kinematics import BoundedIK
+from robotstudio_ai.core.collision import FCLSceneChecker
+from robotstudio_ai.core.scene import SceneDocument, SceneManager, SceneRobot
+from robotstudio_ai.core.schema import JointState
+from robotstudio_ai.core.transforms import matrix_pose
+from robotstudio_ai.core.project_io import SceneProject, save_project, load_project
+from robotstudio_ai.scene_profiles import source_from_settings
+robot = SceneRobot(source=source_from_settings(settings,model),
+    joints=JointState(names=tuple(j.name for j in model.active_joints),positions=(0,)*6),
+    tool_link=settings.robot.tool_link)
+scene = SceneDocument(robot=robot)
+manager = SceneManager(scene)
+checker = FCLSceneChecker(model,scene,manager.token())
+assert checker.check([0]*6).clear
+assert checker.check_edge([0]*6,[.01,0,0,0,0,0]).clear
+assert BoundedIK().solve(model,matrix_pose(actual.tcp),[0]*6,robot.tool_link).success
+file=Path(sys.argv[1])/'scene.rsai'
+save_project(file,SceneProject(scene=scene))
+assert load_project(file,Path(sys.argv[1])/'assets').scene == scene
 print('Wheel verified:', robotstudio_ai.__version__, model.name)
 """
     subprocess.run([sys.executable, "-I", "-c", command, str(target)], cwd=target, check=True)

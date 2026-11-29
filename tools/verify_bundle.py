@@ -40,6 +40,13 @@ assert outcome["success"] is True, outcome
 assert outcome.get("scene_objects") == 5, outcome
 assert outcome.get("scene_roundtrip") is True, outcome
 assert outcome.get("scene_edit_undo_redo") is True, outcome
+assert outcome.get("ik_solved") is True, outcome
+assert outcome.get("collision_complete") is True, outcome
+assert outcome.get("edge_complete") is True, outcome
+for name in ("ccd.dll", "octomap.dll", "octomath.dll"):
+    assert (exe.parent / "_internal" / "fcl" / name).is_file(), name
+for name in ("fcl-BSD.txt", "libccd-BSD.txt", "octomap-BSD.txt"):
+    assert (exe.parent / "_internal" / "docs" / "licenses" / name).is_file(), name
 assert outcome.get("version") == metadata["project"]["version"], outcome
 local_manifest = root / "models" / "hitbot_s922" / "model.json"
 if local_manifest.is_file():

@@ -91,4 +91,47 @@ CollisionSettings.use_visual_fallback을 명시한 경우에만 CAD 외형을 �
   하나의 convex solid로 감싼다. 재질 경계와 무관하게 부품 내부도 검사한다.
   표시 메시/원본 CAD는 변경하지 않는다. 오목 영역의 보수적 과검출 가능성은 유지된다.
 - 수정 후 전체 **125 passed (25.343s)**, 실패/오류/skip 0. Ruff check/format 및 pip check 통과.
-- 이어서 FCL DLL/라이선스를 포함한 Windows 0.3.0과 wheel을 독립 실행 검증한다.
+- FCL DLL/라이선스를 포함한 Windows 0.3.0과 wheel의 독립 실행 검증도 통과했다.
+
+## 최종 통합·배포 결과 (2026-11-30)
+- 소스 GUI 및 Windows 0.3.0을 Python/venv/Qt 경로 없는 외부 cwd에서 실행했다.
+  S922 CAD 상대각/13 robot actors/5 환경 객체, 편집/Undo·Redo/저장·복원,
+  IK 수렴/충돌 complete/구간 complete를 통과하고 실제 Qt/VTK 화면을 확인했다.
+  complete는 형상 검사 입력이 갖춰졌다는 뜻이다. 예제 Base/작업대 접촉은 위반이며,
+  실제 로봇 안전성/경로 검증 통과를 의미하지 않는다.
+- FCL ccd/octomap/octomath DLL, native license와 wheel metadata를 포함한다.
+  OpenCascade와 제조사 원본/파생 메시는 Git/wheel에 포함하지 않는다.
+- EXE 25,611,347 bytes, 배포 폴더 합계 608,596,975 bytes.
+  EXE SHA256: `DA9B2868E7A1519E3E80D2ECAABFEAF52EC7343F5AD9B8DE8AB82BF9260C40EF`.
+- wheel 0.3.0: 소스 import 경로 없는 별도 폴더에서 패키지 자원/Generic FK/IK/FCL/
+  구간 검사 및 .rsai 저장·복원 통과.
+- Generic CPU 측정: Jacobian 100회 평균 0.373ms, 15 part 쌍 충돌 100회 평균 0.447ms,
+  collision 초기화 0.769ms, 가까운 초기값의 단일 IK 15.195ms, 4샘플 구간 2.150ms.
+  현재 PC/패키징 중 측정이고 렌더링을 제외한다. 다른 모델/장면/PC의 보장 수치가 아니다.
+
+## 완료 보고
+1. **현재 상태**: Phase 3 Task 3.1~3.4 완료. Phase 4 경로 계획은 승인 전이다.
+2. **구현**: analytic Jacobian, bounded multi-start IK, 특이점/한계 진단,
+   FCL 자기·환경·부착물 충돌/거리, 허용 쌍, 관절 구간 검사와 GUI를 구현했다.
+   재질별 CAD 표면의 내부 충돌 누락은 링크 단위 solid로 수정했다.
+3. **변경 파일**: core/inverse_kinematics.py, collision.py, collision_settings.py,
+   gui/planning_panel.py, planning_workbench.py 및 3개 테스트 파일과 native license를 생성했다.
+   kinematics.py/scene.py/app.py/버전/의존성/spec/배포 검증 도구/관련 문서를 수정했다.
+   삭제 파일은 없다. 기존 다른 로봇 앱은 수정/재사용하지 않았다.
+4. **설계**: 같은 RobotModel/FK/SceneDocument를 공유하고 계산은 worker에서 실행한다.
+   SO(3) log/analytic derivative/bounded TRF, FCL solids/hulls, 이동량 상한 margin,
+   단조 revision과 입력 token으로 계산 정확성과 결과 무효화를 관리한다.
+5. **검증**: 전체 125 passed/25.343s, 실패/오류/skip 0, Ruff check/format/pip check,
+   실제 GUI/소스/Windows/wheel 검증 통과. 실제 제어기/다른 PC/GPU는 미검증이다.
+6. **Git**: feature/phase-03-kinematics-collision. Task 3.1 f7834eb, 3.2 d261b97,
+   3.3 5fbe033, CAD 보완 9e9eb37은 각각 Push/원격 SHA 확인했다.
+   최종 SHA는 이 문서를 포함하는 Commit/v0.3.0 tag로 식별한다. main에는 README만
+   갱신한다. 최종 원격/CI 확인은 완료 답변 및 PR #5/Actions 결과를 참조한다.
+7. **한계**: S922 제어기 영점/방향/한계/관성은 미보정이다. CAD hull은 명시적 근사이며
+   오목 영역을 막아 과검출할 수 있다. 자동/수동 제외 쌍의 접촉은 검사하지 않는다.
+   구간은 표현된 형상의 보수적 joint-linear 검사이며 실제 장비 안전 인증이 아니다.
+8. **실행**: 기존 ../Scripts/python.exe main.py 또는 start_robotstudio.cmd.
+   독립본은 dist/RobotStudioAI/RobotStudioAI.exe이며 _internal/models를 함께 유지한다.
+   IK / 충돌 탭의 목표/후보/현재 자세/시작 q→현재 q와 허용 쌍을 확인한다.
+9. **다음**: 사용자 승인 후 Phase 4의 RRT-Connect, 경로 최적화, 속도·가속도 궤적과 재검증.
+   S922 제어기 보정/검증된 충돌 형상과 실제 사양 확보는 계속 필요한 별도 과제다.

@@ -1,21 +1,21 @@
 # RobotStudio AI
 
-**Windows용 산업용 로봇 작업환경 편집기 · 개발 버전 0.3.0 · Phase 3 GUI 완료·배포 검증 중**
+**Windows 산업용 로봇 OLP 개발 플랫폼 · 0.3.0 · Phase 3 완료**
+
 최종 갱신: 2026-11-30 (Asia/Seoul)
 
-HITBOT Z-Arm S922를 대상으로 개발하는 오프라인 프로그래밍(OLP) 플랫폼입니다.
-현재는 공식 S922 CAD와 수치 IK/Jacobian을 제공하고, 관절과 TCP를 조작하며, 로봇 주변의 작업대·공작물·장애물을
-구성하고 프로젝트로 저장할 수 있습니다. 자연어 자동 작업, 충돌 회피, 경로 계획과
-제조사 코드 생성은 단계별로 추가합니다.
+HITBOT Z-Arm S922의 공식 CAD를 표시하고, 작업환경을 구성하며,
+목표 TCP의 관절 자세와 로봇·환경·부착물의 충돌을 검사하는 프로그램입니다.
+다음 단계에서 장애물 회피 경로, 궤적, 파지와 자동 작업 계획을 추가합니다.
 
-> S922 관절값은 CAD 조립 자세 기준 상대각입니다. 제어기 영점·방향은 미보정이며,
-> 실제 로봇 연결·구동 기능은 없습니다.
+> S922는 CAD 조립 자세 기준 상대각 모델입니다. 제어기 영점·방향·실제 관절 한계는
+> 미보정이며, 실제 로봇 연결·구동 기능은 없습니다.
 
-## 소스와 개발 상태
+## 소스와 완료 단계
 
-현재 실행 가능한 소스는 [`feature/phase-03-kinematics-collision`](https://github.com/Huntety/AI-RobotPath-Studio/tree/feature/phase-03-kinematics-collision)에 있습니다.
-[Phase 2 PR #4](https://github.com/Huntety/AI-RobotPath-Studio/pull/4)는 기존 S922 CAD PR을 잇는 후속 PR입니다.
-기본 브랜치 `main`의 이 안내문은 최신 개발 상태를 보여주며, 기능 코드의 병합 상태와 구분합니다.
+실행 가능한 최신 소스는 [feature/phase-03-kinematics-collision](https://github.com/Huntety/AI-RobotPath-Studio/tree/feature/phase-03-kinematics-collision)에 있습니다.
+[Phase 3 PR #5](https://github.com/Huntety/AI-RobotPath-Studio/pull/5)는 병합 대기입니다.
+기본 브랜치 main에는 최신 README를 게시하고, 기능 코드는 별도 브랜치/PR로 관리합니다.
 
 ```powershell
 git clone --branch feature/phase-03-kinematics-collision https://github.com/Huntety/AI-RobotPath-Studio.git
@@ -25,66 +25,64 @@ git clone --branch feature/phase-03-kinematics-collision https://github.com/Hunt
 |---|---|---|
 | Phase 0 | 환경·데이터 계약·단위/좌표계·Git/CI | 완료 |
 | Phase 1 | URDF·FK·관절/TCP GUI·공식 S922 CAD | 완료 |
-| Phase 2 | 작업환경 객체·3D 편집·프로젝트·Undo/Redo | 완료, 0.2.0 |
-| Phase 3 | IK·Jacobian·자기/환경/부착물 충돌 | 사용자 승인, IK/Jacobian·충돌·GUI 완료, 최종 배포 검증 중 |
-| Phase 4~6 | 경로·궤적·파지·Pick & Place 시뮬레이션 | 예정 |
+| Phase 2 | 작업환경 객체·3D 편집·프로젝트·Undo/Redo | 완료 |
+| Phase 3 | IK·Jacobian·특이점·충돌/거리·중간 구간·GUI | **완료, 0.3.0** |
+| Phase 4 | 장애물 회피 경로·가감속 궤적·재검증 | 다음 단계, 사용자 승인 전 |
+| Phase 5~6 | 파지·Pick & Place·시뮬레이션 | 예정 |
 | Phase 7~9 | 제조사 변환·LLM 작업 명세·MVP 검증 | 예정 |
 
-## 지금 사용할 수 있는 기능
+## 현재 기능
 
-- **Phase 3 핵심 API**: geometric Jacobian, 관절 한계 내 수치 IK와 특이점 진단을 추가했습니다.
-  FCL 자기/환경/부착물 충돌·최소 거리·중간 구간 검사도 핵심 API로 제공합니다.
-  IK / 충돌 탭에서 World 목표, 후보 적용, 현재/구간 검사를 실행할 수 있습니다.
-  기존 EXE는 Phase 2이며 0.3.0 배포본은 최종 검증 중입니다.
-  [Phase 3 구현·검증](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/phase_03.md)을 참고하세요.
-
-- **로봇 모델**: 자체 Generic URDF와 공식 HITBOT S922 V3.0 STEP 기반 CAD 모델을 전환합니다.
-  S922는 7개 강체/13개 재질이며, 로컬 CAD가 준비된 PC에서는 기본으로 표시합니다.
-- **자세와 좌표계**: 6관절 슬라이더/수치 입력, Home/제로 자세, FK, Base/Tool/TCP,
-  위치·RPY·quaternion·변환행렬, TCP 오프셋을 제공합니다.
-- **작업환경**: 상자·원통·구·좌표계 생성, STL/OBJ 가져오기(mm/m 지정), 객체 종류·크기·질량·색·플래그·JSON 속성을 편집합니다.
-- **3D 편집**: Tree/마우스 선택, 이동·회전, 복제·삭제·표시/숨김,
-  World/Base/Tool/객체 부모 좌표계를 지원합니다.
-- **변경 이력**: Undo/Redo, 한 번의 마우스 drag를 한 단계로 병합,
-  장면 변경 revision으로 이전 입력 상태를 무효화합니다.
-- **프로젝트**: `.rsai`에 객체/부모/속성/사용자 메시와 로봇 관절/Base/TCP/카메라를 저장합니다.
-  원본 STL/OBJ를 삭제해도 내장 자산으로 복원합니다. 큰 파일 처리는 worker에서 수행합니다.
+- **로봇과 좌표계**: Generic URDF와 공식 S922 CAD 전환, 6관절 수치/슬라이더,
+  FK, Base/Tool/TCP, 위치·RPY·quaternion·변환행렬, TCP 오프셋.
+- **작업환경**: 상자·원통·구·좌표계, STL/OBJ(mm/m 지정), 부모 계층,
+  위치·자세·크기·질량·색·표시/충돌/작업 대상 속성, 3D 선택·이동·회전.
+- **편집과 저장**: 복제·삭제·Undo/Redo, 변경 revision, 비동기 입출력.
+  .rsai 프로젝트에 사용자 메시와 로봇 관절/Base/TCP/카메라/검사 설정을 보관합니다.
+- **기구학**: World 목표 TCP의 관절 한계 내 수치 IK, geometric Jacobian,
+  위치/회전 오차, SVD rank/condition 진단, 충돌·여유거리 후보 필터와 후보 적용.
+- **형상 검사**: 로봇 자기·환경·Tool/Base 부착물 충돌, 최소 거리/침투/접점,
+  빨간 위반 윤곽과 접점, 노란 최근접 선, 사용자 허용 충돌 쌍.
+- **중간 구간**: 기억한 시작 q에서 현재 q까지 관절 선형 보간을 검사합니다.
+  형상의 점 이동량 상한을 여유거리에 추가하고 누락 형상·샘플 예산 초과는 통과시키지 않습니다.
+- **결과 무효화**: 장면·관절·TCP·검사 설정이 바뀌면 이전 분석을 지우고,
+  계산 중 입력이 바뀐 worker 결과도 버립니다.
 
 ## 실행
 
-Windows와 Python 3.12를 사용하며 ROS 설치는 필요하지 않습니다.
-GUI는 PySide6, PyVista/VTK, pyvistaqt를 사용하고 핵심 계산은 NumPy/SciPy/Pydantic으로 분리합니다.
-기존 로봇 프로그램의 소스를 재사용하지 않은 신규 구현입니다.
-
-현재 작업 PC에서는 `Python/test/RobotStudioAI`와 기존 상위 공용 가상환경을 사용합니다.
-새 가상환경은 만들지 않습니다. 프로젝트 폴더에서 실행하세요.
+Windows와 Python 3.12를 사용합니다. ROS는 필요하지 않습니다.
+현재 작업 PC는 Python/test/RobotStudioAI와 기존 상위 공용 가상환경을 사용하며
+추가 가상환경은 만들지 않습니다. 프로젝트 폴더에서 실행합니다.
 
 ```powershell
 ..\Scripts\python.exe -m pip install -r requirements.txt
 ..\Scripts\python.exe main.py
 ```
 
-`start_robotstudio.cmd`를 더블클릭해도 됩니다. 다른 PC의 설치는 아래 환경 문서를 참고하세요.
+start_robotstudio.cmd를 더블클릭해도 됩니다.
+GUI는 PySide6/PyVista/VTK, 수치 계산은 NumPy/SciPy, 충돌은 python-fcl 0.7.0.11입니다.
+지정 Windows Python 3.12에서 PyBullet wheel을 찾지 못해 FCL을 적용했습니다.
+동역학은 아직 구현하지 않았습니다.
 
-### 빠른 확인 순서
+### 빠른 사용 순서
 
-1. 실행 후 S922 또는 Generic 모델의 관절을 움직여 TCP 표시를 확인합니다.
-2. **예제 환경**을 누르고 작업대·공작물·장애물을 선택합니다.
-3. **객체 속성 → 변경 적용** 또는 마우스 이동·회전으로 편집합니다.
-4. **Ctrl+Z / 다시 실행**으로 이력을 확인합니다.
-5. **Ctrl+S**로 `.rsai`를 저장하고 **Ctrl+O**로 다시 엽니다.
-6. **IK / 충돌** 탭에서 World 목표를 입력하고 IK 계산/후보 적용을 실행합니다.
-7. 검사 설정 적용 후 현재 자세를 검사하거나 시작 자세 기억→관절 이동→구간 검사를 실행합니다.
-   S922 collision 형상이 없으면 검사 불완전입니다. CAD 외형 근사는 명시적으로 선택해야 합니다.
+1. **예제 환경**을 누르고 객체를 선택해 속성 또는 마우스로 편집합니다.
+2. **Ctrl+S / Ctrl+O**로 프로젝트를 저장하고 다시 엽니다. 원본 STL/OBJ 없이도 복원합니다.
+3. **IK / 충돌** 탭에서 현재 TCP/선택 객체를 가져오거나 World 목표를 직접 입력합니다.
+4. **IK 계산 → 후보 자세 적용**을 누릅니다. 충돌 필터를 끈 계산은 충돌 미검사로 표시합니다.
+5. 패널을 아래로 스크롤해 여유거리와 근사 옵션을 정하고 **검사 설정 적용 → 현재 자세 검사**를 누릅니다.
+6. **시작 자세 기억 → 관절 이동 → 구간 검사**로 중간 구간을 확인합니다.
+7. 설계상 허용하는 접촉만 두 대상을 선택해 **허용 쌍 추가**로 지정합니다.
 
-`Esc`는 선택 해제, 화면 맞춤은 보이는 로봇과 환경 전체를 맞춥니다.
-URDF 열기 단축키는 **Ctrl+Shift+O**입니다.
+S922는 검증된 collision geometry가 없어 기본 검사는 불완전입니다.
+CAD 외형 근사를 사용하려면 옵션을 명시적으로 선택하고 적용해야 합니다.
+예제 작업대와 로봇 Base의 접촉도 자동 허용하지 않습니다.
 
-## Windows 독립 실행 파일
+## Windows 독립 실행 파일과 빌드
 
-로컬 빌드 결과는 `dist/RobotStudioAI/RobotStudioAI.exe`입니다.
-Python 설치 없이 실행하는 onedir 배포본이며 `_internal`과 `models`를 포함한
-**RobotStudioAI 폴더 전체**를 유지해야 합니다. 실행 파일은 GitHub에 업로드하지 않습니다.
+로컬 배포본: **dist/RobotStudioAI/RobotStudioAI.exe**.
+Python 설치 없이 실행하며 _internal과 models를 포함한 **RobotStudioAI 폴더 전체**가 필요합니다.
+실행 파일/빌드 출력은 GitHub에 업로드하지 않습니다.
 
 ```powershell
 ..\Scripts\python.exe -m pip install -e ".[bundle]"
@@ -92,47 +90,33 @@ Python 설치 없이 실행하는 onedir 배포본이며 `_internal`과 `models`
 ..\Scripts\python.exe tools\verify_bundle.py
 ```
 
-wheel 빌드와 검증:
+wheel 빌드:
 
 ```powershell
 ..\Scripts\python.exe -m build --wheel --no-isolation
 ..\Scripts\python.exe tools\verify_wheel.py
 ```
 
-## S922 CAD 준비
-
-현재 작업 PC에는 준비되어 있습니다. 새 환경에서는 공식 자료를 내려받아 변환합니다.
-CAD 변환용 OpenCascade는 선택 의존성이며 GUI 실행 파일에는 포함하지 않습니다.
-
-```powershell
-..\Scripts\python.exe -m pip install -e ".[cad]"
-..\Scripts\python.exe tools\prepare_s922.py
-```
-
-제조사 원본/파생 메시는 재배포 권한이 확인되기 전까지 로컬 `models/`와 `.cache/`에만 보관합니다.
-저장소와 wheel에는 포함하지 않습니다. CAD가 없으면 Generic으로 시작합니다.
-S922 프로젝트를 다른 PC에서 열려면 같은 로봇 모델을 별도로 준비해야 합니다.
-
 ## 검증 결과
 
-CAD 재질별 표면의 내부 충돌 누락을 링크 단위 convex solid로 수정했습니다.
-재현 테스트를 포함한 전체 **125 passed (25.343초)**, Ruff check/format/pip check 통과.
-실제 Qt/VTK 목표/IK/충돌/중간 구간/프로젝트/worker 결과 무효화를 포함합니다.
-IK/Jacobian·실제 FCL·S922 근사/누락·부착물·얇은 장애물 구간을 검증했습니다.
-아래 전체/배포 결과는 이전 Phase 2 완료 시점의 검증이며 Phase 3 배포 검증과 구분합니다.
-
-| 검증 | 결과 |
+| 검증 | 실제 결과 |
 |---|---|
-| pytest 전체 | **100 passed**, 18.180초, 실패/오류/skip 0 |
-| 실제 Qt/VTK | picking·마우스 drag·Undo/Redo·S922 전환·저장/복원 통과 |
-| 잘못된 프로젝트 | ZIP/그래프/hash/모델 변경 거부 및 기존 장면 보존 통과 |
-| Ruff / 패키지 의존성 | check·format·pip check 통과 |
-| wheel 0.2.0 | 소스 경로 없는 별도 폴더에서 자원/Generic FK 통과 |
-| Windows 0.2.0 | Python PATH 없는 외부 cwd에서 S922/5객체/편집/파일 복원 통과 |
-| GitHub Actions | [Windows 핵심 CI 통과](https://github.com/Huntety/AI-RobotPath-Studio/actions/runs/45913055770), GUI CI는 수동 실행 조건 |
+| pytest 전체 | **125 passed**, 25.343초, 실패/오류/skip 0 |
+| 수치 계산 | Jacobian 중앙 차분·회전 오차 미분·IK 한계/실패·Base/TCP·S922 검증 |
+| 실제 FCL | 해석 거리·포함 관계·전체 링크·부착물·얇은 장애물 중간 구간·허용 쌍 검증 |
+| CAD 보완 | 재질별 표면을 링크 단위 solid로 합쳐 내부 포함 충돌 누락 방지 |
+| 실제 Qt/VTK | IK 후보·접점·구간·프로젝트 복원·변경 무효화·stale worker 검증 |
+| Ruff / 의존성 | check·format·pip check 통과 |
+| wheel 0.3.0 | 소스 경로 없는 폴더의 자원/FK/IK/FCL/구간/프로젝트 검사 통과 |
+| Windows 0.3.0 | Python PATH 없는 외부 cwd에서 S922/5객체/파일 복원/IK/충돌/구간 검사 통과 |
 
-100객체/100회 CPU 측정 평균: 부모 변환 계산 2.019ms, 검증된 장면 편집 5.511ms입니다.
-렌더링을 제외한 이 PC의 측정값이며 다른 장비의 성능을 보장하지 않습니다.
+자동 Windows 핵심 CI의 최신 결과는 [PR #5 검사](https://github.com/Huntety/AI-RobotPath-Studio/pull/5/checks)에서 확인합니다.
+GUI CI는 수동 실행 조건이며 위 GUI 검증은 로컬 OpenGL 데스크톱에서 수행했습니다.
+공개 CI에는 재배포하지 않는 로컬 CAD가 없어 해당 자산 테스트를 건너뜁니다.
+
+현재 PC의 Generic 모델 CPU 측정: Jacobian 100회 평균 0.373ms,
+충돌 15 part 쌍 100회 평균 0.447ms, 가까운 초기값의 단일 IK 15.195ms,
+4샘플 구간 검사 2.150ms입니다. 렌더링을 제외하며 다른 PC의 성능을 보장하지 않습니다.
 
 ```powershell
 ..\Scripts\python.exe -m pytest
@@ -140,33 +124,44 @@ IK/Jacobian·실제 FCL·S922 근사/누락·부착물·얇은 장애물 구간�
 ..\Scripts\python.exe main.py --smoke-test --screenshot artifacts\ui.png --report artifacts\smoke.json
 ```
 
-## 현재 한계
+## S922 CAD 준비와 한계
 
-- S922 제어기 영점/양의 방향/실제 관절 한계, 보정·속도·가속도·질량/관성·충돌 형상은 미확정입니다.
+현재 작업 PC에는 공식 V3.0(2024-04-29) STEP 기반 7개 강체/13재질이 준비되어 있습니다.
+새 환경에서는 다음 명령으로 준비합니다. CAD가 없으면 Generic으로 시작합니다.
+
+```powershell
+..\Scripts\python.exe -m pip install -e ".[cad]"
+..\Scripts\python.exe tools\prepare_s922.py
+```
+
+제조사 원본/파생 메시는 재배포 권한이 확인되기 전까지 로컬 models와 .cache에만 보관합니다.
+저장소/wheel/.rsai에는 로봇 CAD를 내장하지 않습니다. 다른 PC에도 같은 모델을 별도로 준비해야 합니다.
+OpenCascade는 변환용이며 GUI 실행 파일에는 포함하지 않습니다.
+
+- S922 제어기 영점·방향·관절 한계·속도·가속도·질량/관성은 미확정입니다.
   CAD 상대각 ±180°는 실제 제어기 한계가 아닙니다.
-- 경로/궤적 계획·동역학·LLM·제조사 코드 출력은 아직 구현하지 않았습니다.
-  충돌 대상 플래그는 FCL 검사에 사용하며 고정/질량/작업 대상은 이후 기능용입니다.
-- S922는 충돌 형상 누락 시 통과하지 않습니다. 명시적 CAD 외형 근사는 convex hull이며
-  오목 영역이 막혀 과검출할 수 있습니다. 구간 검사는 이동량 상한을 추가한 보수적 envelope 검사입니다.
-- 최대 1,000객체/100단계 계층/100 Undo snapshot입니다. OBJ 재질/텍스처는 가져오지 않습니다.
-  로봇 모델 전환은 환경 객체를 유지하고 Undo 이력을 초기화합니다.
-- 독립 실행 파일은 현재 PC에서 검증했습니다. 다른 Windows/GPU는 별도 확인이 필요합니다.
-- 장면/모델 변경 token은 입력 상태 식별자이며 안전 검증 증명서가 아닙니다.
+- 메시 충돌은 보수적 convex hull입니다. 오목 영역/구멍이 막혀 과검출할 수 있습니다.
+  CAD 재질 조각은 링크 단위 solid로 합치며 별도 검증된 충돌 모델을 대신하지 않습니다.
+- 이웃 링크/같은 강체/부착 host와 사용자 허용 쌍은 제외하고 그 쌍을 보고합니다.
+  구간 검사는 관절 선형 보간의 보수적 이동량 검사이며 native CCD나 실제 장비 안전 인증이 아닙니다.
+- IK는 다중 초기값의 local optimizer입니다. 실패가 도달 불가를 증명하지 않습니다.
+  rank/condition은 0.25m 특성 길이로 가중한 6D Jacobian 진단입니다.
+- 최대 1,000객체/100계층/100 Undo, 25,000 part 쌍/기본 3,000 구간 sample입니다.
+  OBJ 재질은 가져오지 않으며 로봇 모델 전환은 Undo 이력을 초기화합니다.
+- 경로/궤적 계획·동역학·파지·자동 작업·LLM·제조사 코드 출력·장비 연결은 아직 구현하지 않았습니다.
+  다른 Windows/GPU의 배포본 실행도 별도 확인이 필요합니다.
 
 ## 문서와 다음 작업
 
-문서 링크는 현재 개발 소스를 가리킵니다.
+문서 링크는 현재 기능 브랜치의 실제 파일을 가리킵니다.
 
-- [Phase 2 구현·검증 보고](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/phase_02.md)
+- [Phase 3 구현·검증 보고](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/phase_03.md)
 - [사용법](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/user_manual.md)
 - [개발 상태](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/development_status.md) · [로드맵](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/roadmap.md)
 - [설계](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/architecture.md) · [좌표 규약](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/coordinate_conventions.md)
-- [환경](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/environment.md) · [알려진 문제](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/known_issues.md)
-- [S922 CAD 출처·변환·보정 한계](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/s922_cad.md)
-- [개발 규칙](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/AGENTS.md)
+- [알려진 문제](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/known_issues.md) · [환경](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/environment.md)
+- [S922 CAD 출처·보정 한계](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/docs/s922_cad.md) · [개발 규칙](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-03-kinematics-collision/AGENTS.md)
 
-현재 Phase 3를 승인받아 진행 중입니다. 다음은 Windows 0.3.0/wheel 통합 배포와 최종 검증입니다.
-Windows wheel을 확인한 python-fcl을 사용합니다. S922 제어기 좌표 보정은 별도 자료가 필요합니다.
-
-작업이 끝날 때마다 이 README를 현재 상태로 다시 정리하고, `main`의 README도 즉시 갱신합니다.
-기능 코드는 별도 브랜치/PR 절차를 따릅니다. 비밀정보·회사 장면·제조사 CAD·빌드 산출물은 업로드하지 않습니다.
+다음은 사용자 승인 후 Phase 4의 RRT-Connect 경로, 최적화, 속도·가속도 궤적과 재검증입니다.
+작업 완료마다 README를 현재 상태로 다시 작성하고 main의 README도 즉시 갱신합니다.
+비밀정보·회사 장면·제조사 CAD·빌드 산출물은 업로드하지 않습니다.
