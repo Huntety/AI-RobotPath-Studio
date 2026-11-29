@@ -1,7 +1,7 @@
 # RobotStudio AI
 
 **Windows용 산업용 로봇 작업환경 편집기 · 개발 버전 0.3.0 · Phase 3 GUI 완료·배포 검증 중**
-최종 갱신: 2026-11-27 (Asia/Seoul)
+최종 갱신: 2026-11-30 (Asia/Seoul)
 
 HITBOT Z-Arm S922를 대상으로 개발하는 오프라인 프로그래밍(OLP) 플랫폼입니다.
 현재는 공식 S922 CAD와 수치 IK/Jacobian을 제공하고, 관절과 TCP를 조작하며, 로봇 주변의 작업대·공작물·장애물을
@@ -115,7 +115,8 @@ S922 프로젝트를 다른 PC에서 열려면 같은 로봇 모델을 별도로
 
 ## 검증 결과
 
-Task 3.3까지 전체 **124 passed (25.19초)**, Ruff/pip check 통과.
+CAD 재질별 표면의 내부 충돌 누락을 링크 단위 convex solid로 수정했습니다.
+재현 테스트를 포함한 전체 **125 passed (25.343초)**, Ruff check/format/pip check 통과.
 실제 Qt/VTK 목표/IK/충돌/중간 구간/프로젝트/worker 결과 무효화를 포함합니다.
 IK/Jacobian·실제 FCL·S922 근사/누락·부착물·얇은 장애물 구간을 검증했습니다.
 아래 전체/배포 결과는 이전 Phase 2 완료 시점의 검증이며 Phase 3 배포 검증과 구분합니다.
