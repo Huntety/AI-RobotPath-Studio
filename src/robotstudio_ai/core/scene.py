@@ -11,6 +11,7 @@ import numpy as np
 from pydantic import Field, JsonValue, model_validator
 
 from robotstudio_ai.core.collision_settings import CollisionSettings
+from robotstudio_ai.core.motion_schema import MotionSetup
 from robotstudio_ai.core.schema import Finite, JointState, Pose, Record, Vec3
 from robotstudio_ai.core.transforms import Matrix, matrix_pose, pose_matrix
 
@@ -139,9 +140,21 @@ class SceneDocument(Record):
     objects: tuple[SceneObject, ...] = Field(default=(), max_length=1000)
     assets: tuple[MeshAsset, ...] = ()
     collision: CollisionSettings = CollisionSettings()
+    motion: MotionSetup = MotionSetup()
 
     @model_validator(mode="after")
     def graph_integrity(self):
+        for state in (self.motion.start, self.motion.goal):
+            if state is not None and state.names != self.robot.joints.names:
+                raise ValueError("Motion start/goal joint names must match scene robot")
+        if self.motion.limits is not None and self.motion.limits.names != self.robot.joints.names:
+            raise ValueError("Motion limit joint names must match scene robot")
+        if (
+            self.motion.model_fingerprint is not None
+            and self.robot.source.fingerprint is not None
+            and self.motion.model_fingerprint != self.robot.source.fingerprint
+        ):
+            raise ValueError("Motion setup model fingerprint does not match scene robot")
         ids = [str(o.id) for o in self.objects]
         if len(set(ids)) != len(ids) or str(self.robot.id) in ids:
             raise ValueError("Scene IDs must be unique")
@@ -323,8 +336,14 @@ class SceneManager:
     def update_robot(
         self, robot: SceneRobot, *, key: str | None = None, reset_history: bool = False
     ) -> None:
+        changes = {"robot": robot}
+        if (
+            robot.source != self._document.robot.source
+            or robot.joints.names != self._document.robot.joints.names
+        ):
+            changes["motion"] = MotionSetup()
         self.replace(
-            self._document.model_copy(update={"robot": robot}),
+            self._document.model_copy(update=changes),
             "로봇 상태 변경",
             key=key,
             reset_history=reset_history,

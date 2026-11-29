@@ -6,6 +6,7 @@ unless visual fallback is deliberately requested in the scene collision policy.
 """
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -72,7 +73,14 @@ class EdgeReport:
 
 class CollisionChecker(Protocol):
     def check(self, positions, *, margin_m: float | None = None) -> CollisionReport: ...
-    def check_edge(self, start, end) -> EdgeReport: ...
+    def check_edge(
+        self,
+        start,
+        end,
+        *,
+        cancelled: Callable[[], bool] | None = None,
+        max_samples: int | None = None,
+    ) -> EdgeReport: ...
 
 
 @dataclass
@@ -350,7 +358,14 @@ class FCLSceneChecker:
             tuple(dict.fromkeys(self.warnings)),
         )
 
-    def check_edge(self, start, end) -> EdgeReport:
+    def check_edge(
+        self,
+        start,
+        end,
+        *,
+        cancelled: Callable[[], bool] | None = None,
+        max_samples: int | None = None,
+    ) -> EdgeReport:
         """Check q(t)=(1-t)*start+t*end using a conservative displacement envelope.
 
         Every sample includes margin + maximum inter-sample point displacement.
@@ -394,7 +409,12 @@ class FCLSceneChecker:
         required = intervals + 1
         bound = motion / intervals
         margin = self.policy.margin_m + bound
-        if required > self.policy.edge_max_samples:
+        cap = (
+            self.policy.edge_max_samples
+            if max_samples is None
+            else min(self.policy.edge_max_samples, max_samples)
+        )
+        if required > cap:
             return EdgeReport(
                 self.token,
                 False,
@@ -409,6 +429,19 @@ class FCLSceneChecker:
             )
         closest_report = None
         for i in range(required):
+            if cancelled is not None and cancelled():
+                return EdgeReport(
+                    self.token,
+                    False,
+                    False,
+                    i,
+                    required,
+                    bound,
+                    margin,
+                    i / intervals,
+                    closest_report,
+                    "cancelled",
+                )
             report = self.check(start + (end - start) * (i / intervals), margin_m=margin)
             if closest_report is None or (
                 report.closest is not None

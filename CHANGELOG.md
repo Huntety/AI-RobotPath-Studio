@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Phase 4
+- 사용자 승인으로 Phase 4 시작. RRT-Connect, 검사된 shortcut과 전체 경로 재검증.
+- start/goal/옵션 저장, scene/model context, 예산/취소 및 모델 교체 setup 초기화.
+- 실제 FCL 장애물 우회와 관련 37 tests 통과. 궤적/GUI/배포는 후속 Task.
+
 ## 0.3.0 — Phase 3 (2026-11-30)
 - CAD visual 근사를 링크 단위 solid로 합쳐 재질별 표면 사이의 내부 충돌 누락을 수정.
 - 재현 테스트 추가 후 전체 125 tests 통과. Windows DLL/라이선스 포함 독립 배포 검증 통과.
