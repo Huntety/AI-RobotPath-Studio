@@ -87,6 +87,33 @@ class CollisionPart:
     attached: str | None
 
 
+def _mesh_vertices(geometry):
+    path = geometry.mesh_path
+    if path is None or path.stat().st_size > 100_000_000:
+        raise ValueError("Collision mesh missing or exceeds 100 MB")
+    mesh = trimesh.load(path, force="scene", process=False).to_mesh()
+    if not len(mesh.faces) or len(mesh.faces) > 2_000_000:
+        raise ValueError("Collision mesh must have 1..2,000,000 triangles")
+    vertices = np.asarray(mesh.vertices) * geometry.size
+    if not np.isfinite(vertices).all():
+        raise ValueError("Collision geometry contains nonfinite vertices")
+    return vertices
+
+
+def _convex_solid(vertices, matrix):
+    extents = np.ptp(vertices, axis=0)
+    if np.linalg.matrix_rank(vertices - vertices.mean(axis=0)) < 3:
+        centre = (vertices.max(axis=0) + vertices.min(axis=0)) / 2
+        translation = np.eye(4)
+        translation[:3, 3] = centre
+        size = np.maximum(extents, 2e-6)
+        return fcl.Box(*size), matrix @ translation, np.linalg.norm(size) / 2, True
+    hull = trimesh.convex.convex_hull(vertices)
+    faces = np.column_stack((np.full(len(hull.faces), 3), hull.faces)).ravel()
+    shape = fcl.Convex(np.asarray(hull.vertices), len(hull.faces), faces)
+    return shape, matrix, float(np.linalg.norm(vertices, axis=1).max()), True
+
+
 def _native_geometry(geometry: Geometry):
     """Return a native solid, local pose and bounding radius about that pose."""
     matrix = np.array(geometry.origin, copy=True)
@@ -99,27 +126,7 @@ def _native_geometry(geometry: Geometry):
             radius, height = geometry.size
             return fcl.Cylinder(radius, height), matrix, np.hypot(radius, height / 2), False
         case "mesh":
-            path = geometry.mesh_path
-            if path is None or path.stat().st_size > 100_000_000:
-                raise ValueError("Collision mesh missing or exceeds 100 MB")
-            mesh = trimesh.load(path, force="scene", process=False).to_mesh()
-            if not len(mesh.faces) or len(mesh.faces) > 2_000_000:
-                raise ValueError("Collision mesh must have 1..2,000,000 triangles")
-            vertices = np.asarray(mesh.vertices) * geometry.size
-            if not np.isfinite(vertices).all():
-                raise ValueError("Collision geometry contains nonfinite vertices")
-            extents = np.ptp(vertices, axis=0)
-            if np.linalg.matrix_rank(vertices - vertices.mean(axis=0)) < 3:
-                centre = (vertices.max(axis=0) + vertices.min(axis=0)) / 2
-                translation = np.eye(4)
-                translation[:3, 3] = centre
-                # A thin enclosing box handles open planar CAD material patches.
-                size = np.maximum(extents, 2e-6)
-                return fcl.Box(*size), matrix @ translation, np.linalg.norm(size) / 2, True
-            hull = trimesh.Trimesh(vertices=vertices, faces=mesh.faces, process=False).convex_hull
-            faces = np.column_stack((np.full(len(hull.faces), 3), hull.faces)).ravel()
-            shape = fcl.Convex(np.asarray(hull.vertices), len(hull.faces), faces)
-            return shape, matrix, float(np.linalg.norm(vertices, axis=1).max()), True
+            return _convex_solid(_mesh_vertices(geometry), matrix)
         case _:
             raise ValueError(f"Unsupported collision geometry: {geometry.kind}")
 
@@ -157,6 +164,33 @@ class FCLSceneChecker:
                 if self.policy.use_visual_fallback:
                     geometries = link.visuals
                     self.warnings.append(f"Visual collision approximation: link:{name}")
+                    meshes = [g for g in geometries if g.kind == "mesh"]
+                    if meshes:
+                        # Materials are surface partitions, not independent solids.
+                        # Enclose their union once in the common link frame.
+                        points = []
+                        for geometry in meshes:
+                            vertices = _mesh_vertices(geometry)
+                            points.append(
+                                vertices @ geometry.origin[:3, :3].T + geometry.origin[:3, 3]
+                            )
+                        shape, local, radius, _ = _convex_solid(np.vstack(points), np.eye(4))
+                        self.parts.append(
+                            CollisionPart(
+                                f"link:{name}",
+                                name,
+                                local,
+                                shape,
+                                fcl.CollisionObject(shape),
+                                float(radius),
+                                True,
+                                None,
+                            )
+                        )
+                        self.warnings.append(
+                            f"Conservative combined-link mesh approximation: link:{name}"
+                        )
+                        geometries = tuple(g for g in geometries if g.kind != "mesh")
                 else:
                     self.missing.append(name)
             for geometry in geometries:

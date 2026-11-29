@@ -83,3 +83,12 @@ CollisionSettings.use_visual_fallback을 명시한 경우에만 CAD 외형을 �
 - 통합 **124 passed (25.19s)**, Ruff/pip check 통과. source GUI smoke도 S922/13 actors/
   5객체/편집·파일 복원/IK 수렴/충돌 complete/구간 complete를 통과했다.
   예제 작업대와 로봇 base의 접촉은 위반으로 표시되며 자동으로 허용하지 않는다.
+
+## Task 3.4: CAD 재질 경계의 내부 충돌 보완
+- 표시 형상은 재질별 표면 조각일 수 있다. 각 조각을 독립적인 얇은 형상으로 처리하면
+  부품 안에 완전히 들어간 객체를 놓칠 수 있어 재현 테스트를 추가해 수정 전 실패를 확인했다.
+- 명시적 visual fallback에서는 같은 링크의 모든 재질 메시를 링크 좌표계로 합친 뒤
+  하나의 convex solid로 감싼다. 재질 경계와 무관하게 부품 내부도 검사한다.
+  표시 메시/원본 CAD는 변경하지 않는다. 오목 영역의 보수적 과검출 가능성은 유지된다.
+- 수정 후 전체 **125 passed (25.343s)**, 실패/오류/skip 0. Ruff check/format 및 pip check 통과.
+- 이어서 FCL DLL/라이선스를 포함한 Windows 0.3.0과 wheel을 독립 실행 검증한다.

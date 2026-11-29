@@ -242,3 +242,25 @@ def test_s922_missing_collision_is_not_clear_and_explicit_visual_preview():
         np.testing.assert_allclose(
             part.body.getTranslation(), (fk.links[part.frame] @ part.local)[:3, 3], atol=1e-10
         )
+
+
+def test_visual_material_patches_form_one_solid_link_hull(tmp_path):
+    # Two differently coloured end caps must enclose the whole link, including
+    # its interior. Treating each planar material as a separate thin solid misses it.
+    for i, x in enumerate((-0.2, 0.2)):
+        vertices = np.array([[x, -0.2, -0.2], [x, 0.2, -0.2], [x, 0.2, 0.2], [x, -0.2, 0.2]])
+        trimesh.Trimesh(vertices=vertices, faces=[[0, 1, 2], [0, 2, 3]], process=False).export(
+            tmp_path / f"cap{i}.stl"
+        )
+    path = tmp_path / "patches.urdf"
+    path.write_text("""<robot name="patches"><link name="body">
+       <visual><geometry><mesh filename="cap0.stl"/></geometry></visual>
+       <visual><geometry><mesh filename="cap1.stl"/></geometry></visual>
+       </link><link name="tool0"/><joint name="tool" type="fixed">
+       <parent link="body"/><child link="tool0"/></joint></robot>""")
+    model = load_urdf(path)
+    obj = SceneObject(name="inside body", shape=SphereShape(radius_m=0.02))
+    doc = document(model, [obj], collision=CollisionSettings(use_visual_fallback=True))
+    report = checker(model, doc).check([])
+    assert report.complete and not report.clear
+    assert report.violations[0].intersecting

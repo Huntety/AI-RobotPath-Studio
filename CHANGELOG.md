@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — Phase 3
+- CAD visual 근사를 링크 단위 solid로 합쳐 재질별 표면 사이의 내부 충돌 누락을 수정.
+- 재현 테스트 추가 후 전체 125 tests 통과. Windows DLL/라이선스 및 배포 검증 진행.
 - Task 3.3: World TCP 목표/IK 후보 적용, 현재 자세/관절 구간 검사 GUI, 접점·근접 선·위반 윤곽.
 - 검사 정책/허용 쌍 편집·복원, stale worker 결과 폐기. 전체 124 tests/Ruff/pip check 통과.
 - Task 3.2: FCL 자기/환경/부착물 충돌·거리·접점, 허용/자동 제외 쌍과 저장 정책.

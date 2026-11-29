@@ -32,6 +32,8 @@ tests/는 계산과 GUI를 구분한다. docs/는 상태·규약·사양·로드
 PyBullet, LLM 및 제조사 코드 생성은 이후 Phase로 남긴다.
 
 ## 설계 기록
+- CAD visual fallback은 재질 조각을 링크 좌표계로 합친 하나의 convex solid다.
+  표면 조각을 독립적인 얇은 물체로 처리해 내부 포함 충돌을 놓치는 것을 방지한다.
 - Phase 3 collision: SceneDocument의 CollisionSettings를 isolated FCLSceneChecker에 전달한다.
   robot collision geometry/객체 shape와 FK가 원본이며 렌더러에서 형상/자세를 추정하지 않는다.
   Mesh는 convex hull 근사로 명시한다. CAD visual fallback은 기본 꺼짐이다.

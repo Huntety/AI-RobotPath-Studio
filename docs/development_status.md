@@ -1,6 +1,6 @@
 # 개발 상태
 
-기준일: 2026-11-27 (Asia/Seoul)
+기준일: 2026-11-30 (Asia/Seoul)
 
 ## Phase 3: Task 3.1~3.3 완료 / 3.4 배포 검증
 - 사용자 Phase 3 시작 승인. feature/phase-03-kinematics-collision에서 진행한다.
@@ -8,6 +8,8 @@
 - FCL 자기·환경·부착물 충돌/거리/중간 구간 핵심 구현. headless 99 passed (7.25s).
 - 허용 쌍/여유거리/근사 선택은 프로젝트에 저장한다. 누락 형상/예산 초과는 통과하지 않는다.
 - GUI 목표/IK/현재·구간 검사/시각화·무효화 구현. 전체 124 passed (25.19s), Ruff/pip check 통과.
+- CAD 재질별 표면의 내부 충돌 누락을 링크 단위 convex solid로 보완했다.
+  재현 테스트 포함 최종 전체 125 passed (25.343s), 실패/오류/skip 0.
 - 다음: Windows 0.3.0/wheel 배포 검증과 최종 릴리스.
 - Windows PyBullet/Coal wheel은 없고 python-fcl 0.7.0.11 설치·거리·pip check는 통과했다.
 - 기존 0.2.0 실행 파일은 Phase 2이며 Phase 3 배포본은 최종 통합 때 생성한다.
