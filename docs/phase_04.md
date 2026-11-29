@@ -31,6 +31,21 @@ Task 4.1 검증: 초기 headless 106 passed (11.11s), setup 저장/이름 검증
 독립 sphere-box 거리 기준의 dense 경로 대조, 시드 재현, 중간 충돌/닫힌 벽/예산/취소,
 새 context/Undo 무효화 및 .rsai setup 복원을 포함한다.
 
+## Task 4.2 시간 궤적
+- JointMotionLimits는 관절 이름별 양의 SI 속도/가속도와 출처를 요구한다.
+  모델에 이미 있는 속도 한계를 넘는 입력은 거부하고, Generic 합성 한계를 실제 로봇에 적용하지 않는다.
+  실제 로봇의 한계가 없으면 자동 추정하지 않는다. preview 예시 함수는 명시적 선택에만 사용한다.
+- 연속 중복 q를 제거하고 각 joint-linear edge를 s(u)=10u³−15u⁴+6u⁵로 시간화한다.
+  모든 관절에 같은 s를 사용하므로 기하학적 경로는 원래 검사한 edge와 동일하다.
+  경유점의 속도/가속도는 0이며 corner blending/jerk/토크 한계는 지원하지 않는다.
+- 최대 ds/du=1.875와 최대 |d²s/du²|=10√3/3에서 duration을 정한다.
+  speed_scale은 v에 배율, a에 배율²를 적용해 시간을 일관되게 늘린다.
+- 독립 validator는 polynomial extrema를 계산해 속도/가속도를 대조하고,
+  context/원본 path digest/저장된 제한값·배율을 확인한 뒤 모든 geometry edge를 새로 검사한다.
+  저장되거나 계산된 Trajectory 자체에는 안전/검증 완료 플래그를 부여하지 않는다.
+- 정지 경로는 duration 0이다. 샘플/그래프는 예산을 제한하고 구간 밖 시간은 거부한다.
+  시간 샘플은 표시용이며 충돌 검증은 시간 샘플 사이를 놓치지 않도록 기하학 edge로 수행한다.
+
 - 초기 시간 궤적은 각 경유점에서 정지하는 joint-linear 5차 time scaling이다.
   Cartesian 직선 접근/후퇴와 파지 제약은 후속 작업 자세/작업 계획 범위이며 여기서 지원한다고 표시하지 않는다.
 - S922 속도/가속도는 미확정이다. 제조사 값을 생성하지 않고 사용자 입력·출처를 구분한다.

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — Phase 4
+- Task 4.2: 명시적 속도/가속도 한계, rest-to-rest 5차 시간 보간, analytic extrema와 전체 경로 재검증.
+- 정지/중복 q, 배율/출처/context/profile 결합 및 위조된 시간값 거부. 경로/궤적 17 tests 통과.
 - 사용자 승인으로 Phase 4 시작. RRT-Connect, 검사된 shortcut과 전체 경로 재검증.
 - start/goal/옵션 저장, scene/model context, 예산/취소 및 모델 교체 setup 초기화.
 - 실제 FCL 장애물 우회와 관련 37 tests 통과. 궤적/GUI/배포는 후속 Task.
