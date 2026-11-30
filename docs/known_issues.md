@@ -2,7 +2,11 @@
 
 - HITBOT S922 공식 CAD 외형/회전 직선은 적용했다. 제어기 영점/양의 방향/보정은 미확인이다.
   CAD 기준 상대각 ±180°는 제어기 소프트웨어 한계가 아니다. docs/s922_cad.md 참조.
-- Phase 3은 IK/충돌 검사를 제공한다. 경로/작업/동역학/LLM/장비 코드 출력은 미구현이다.
+- Phase 4는 관절 경로와 시간 궤적을 생성·재검증·미리보기 한다. 작업/동역학/LLM/장비 코드 출력은 미구현이다.
+- RRT-Connect는 시간/반복/node/sample 예산 내 탐색이며 실패가 경로 부재를 증명하지 않는다.
+- 시간 궤적은 각 경유점에서 정지한다. corner blending/Cartesian 직선/jerk/토크 한계는 미지원이다.
+- S922 속도/가속도는 미확정이다. 명시적 preview 예시/사용자 한계는 제조사 사양이 아니다.
+- Matplotlib 3.11.2 Qt toolbar에서 deprecated HighDPI attribute 경고가 발생하지만 표시/닫기 검증은 통과했다.
 - Generic 모델은 장비 사양·도달성·안전성 판단에 사용할 수 없다.
 - OpenGL 지원 Windows 데스크톱이 GUI/VTK 검증에 필요하다. 원격/가상 GPU는 별도 검증한다.
 - PyBullet cp312/win_amd64 wheel 검색이 실패해 Phase 3 충돌 검사는 python-fcl을 사용한다.

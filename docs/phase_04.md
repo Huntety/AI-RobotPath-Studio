@@ -31,6 +31,21 @@ Task 4.1 검증: 초기 headless 106 passed (11.11s), setup 저장/이름 검증
 독립 sphere-box 거리 기준의 dense 경로 대조, 시드 재현, 중간 충돌/닫힌 벽/예산/취소,
 새 context/Undo 무효화 및 .rsai setup 복원을 포함한다.
 
+## Task 4.3 GUI
+- 경로 / 궤적 탭의 경로·시간 한계·재생 페이지를 제공한다. 시작/목표 또는 유효 IK 후보,
+  seed/step/탐색 예산/단축, 관절별 속도/가속도/출처/계획 배율을 설정·저장한다.
+- worker progress로 탐색 tree를 표시하고 취소를 지원한다. 완성/실패한 탐색 기록도 표시한다.
+  TCP 경로는 FK를 샘플링한 표시용 polyline이며 관절 edge 검증을 대체하지 않는다.
+- 검증된 시간 궤적만 재생/탐색할 수 있다. 원본 Scene/dirty/Undo와 독립된 FK preview를
+  렌더링하며 정지/탭 전환/장면 변경/모델 교체 시 원본 자세를 복원한다.
+- 그래프는 관절별 위치/속도/가속도와 한계선을 표시한다. 표시 배속과 계획 속도 배율은 별개다.
+- 설정/장면 변경과 stale worker 결과를 폐기한다. 파일에는 입력 설정만 저장하며 이전 결과를 신뢰하지 않는다.
+- 관절 수가 다른 모델로 전환할 때도 preview를 중단하고 setup/표를 새 모델로 갱신한다.
+- 통합 150 passed (36.957s), 실패/오류/skip 0. 실제 FCL 우회 tree와 2축→6축 모델 전환,
+  native 재생/일시정지/원본·Undo 보존, 설정 복원, 취소/결과 폐기, 그래프 표시/닫기를 포함한다.
+- Matplotlib 3.11.2의 Qt toolbar에서 deprecated HighDPI attribute 경고가 발생한다.
+  그래프 표시/닫기와 수치 검증은 통과하며 공용 Qt/Matplotlib 버전은 변경하지 않는다.
+
 ## Task 4.2 시간 궤적
 - JointMotionLimits는 관절 이름별 양의 SI 속도/가속도와 출처를 요구한다.
   모델에 이미 있는 속도 한계를 넘는 입력은 거부하고, Generic 합성 한계를 실제 로봇에 적용하지 않는다.

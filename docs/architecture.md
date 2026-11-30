@@ -21,9 +21,9 @@ RobotModel은 링크/관절/제한/출처를, KinematicsSolver는 관절 상태�
 | ModelProvenance | model_id, synthetic, source, hardware_validated | 제조사/가상 모델 구분 |
 | Link transform | link name → 4x4 | T_world_link |
 | Scene (Phase 2 구현) | UUID, parent, geometry, pose, flags, revision | 렌더/향후 충돌 공통 원본 |
-| Path (Phase 4 설계) | ordered JointState, scene/model revision | 시간 없음 |
-| Trajectory (Phase 4 설계) | t, q, qdot, qddot | s, SI |
-| Validation (향후) | inputs hash/revisions, checks, failures, resolution | 변경 시 무효화 |
+| Path (Phase 4 구현) | ordered JointState, scene/model revision | 시간 없음 |
+| Trajectory (Phase 4 구현) | quintic segment duration, q/dq/ddq, explicit limits | s, SI |
+| Motion validation | context/path/trajectory digest, checks/failures | 변경 시 무효화 |
 
 ## 폴더
 src 레이아웃을 사용해 설치된 패키지와 테스트 import를 일치시킨다.
@@ -32,6 +32,9 @@ tests/는 계산과 GUI를 구분한다. docs/는 상태·규약·사양·로드
 PyBullet, LLM 및 제조사 코드 생성은 이후 Phase로 남긴다.
 
 ## 설계 기록
+- MotionWorkbench의 재생은 검증된 궤적을 별도 FK preview로 렌더링한다. Scene/Undo는 변경하지 않는다.
+  모든 장면 변경은 경로·궤적을 폐기하고 원본 pose를 복원한다. 저장은 입력만 포함한다.
+- Quintic time scaling은 joint-linear edge를 그대로 유지한다. 독립 extrema와 전체 edge를 재검증한다.
 - Phase 4: MotionSetup은 시작/목표/옵션을 저장하고 JointPath는 시간 없는 q 경유점이다.
   MotionContext의 UUID/revision/장면 digest/모델 hash로 결과 입력을 식별한다.
   RRT-Connect와 shortcut은 같은 FCL checker를 사용하고 최종 모든 edge를 재검사한다.

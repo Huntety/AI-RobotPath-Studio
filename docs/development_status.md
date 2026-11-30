@@ -1,14 +1,17 @@
 # 개발 상태
 
-기준일: 2026-11-30 (Asia/Seoul)
+기준일: 2026-12-01 (Asia/Seoul)
 
-## Phase 4: Task 4.1~4.2 완료 / 4.3 GUI 진행
+## Phase 4: Task 4.1~4.3 완료 / 4.4 배포 검증
 - 사용자 다음 Phase 진행 승인. feature/phase-04-motion-planning에서 진행한다.
 - 관절 RRT-Connect/checked shortcut/최종 전체 edge 재검증/예산·취소/context 구현.
 - MotionSetup의 시작·목표·옵션을 저장하고 모델 변경 시 초기화한다.
 - 초기 headless 106 passed (11.11s), Scene/setup 보완 후 관련 37 passed (6.05s), Ruff 통과.
 - 명시적 속도/가속도 한계와 5차 time scaling, extrema/profile/context/모든 edge 재검증 구현.
 - 경로·궤적 관련 17 passed (7.95s), Ruff 통과. 다음: GUI/재생/관절 그래프/배포.
+- GUI start/goal/tree/취소/시간 한계/재생/관절 그래프 구현. 전체 150 passed (36.957s).
+- 재생은 원본 Scene/dirty/Undo를 보존하고 입력 변경/다른 관절 수 모델 전환 때 복원한다.
+- 다음: Windows/wheel 0.4.0 독립 실행 및 최종 배포/문서/Git/CI/tag.
 - 현재 Windows 실행 파일은 0.3.0이다. Phase 4 배포본은 최종 통합 때 생성한다.
 - S922 속도·가속도는 미확정이며 제조사 사양으로 채우지 않는다. Phase 5는 승인 전이다.
 

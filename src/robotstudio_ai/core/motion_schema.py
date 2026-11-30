@@ -12,7 +12,7 @@ Digest = str
 
 
 class PlannerOptions(Record):
-    random_seed: int = Field(default=922, ge=0)
+    random_seed: int = Field(default=922, ge=0, le=2147483647)
     step_size: Finite = Field(default=0.08, gt=0, le=1)
     goal_bias: Finite = Field(default=0.1, ge=0, le=1)
     time_budget_s: Finite = Field(default=10, gt=0, le=300)

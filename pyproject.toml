@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robotstudio-ai"
-version = "0.3.0"
+version = "0.4.0"
 description = "Offline robot workbench with Generic and official S922 CAD reference models"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -13,6 +13,7 @@ dependencies = [
   "PySide6>=6.8,<7", "pyvista>=0.44,<0.50", "pyvistaqt>=0.11,<0.15",
   "vtk>=9.3,<10", "trimesh>=4.5,<6",
   "python-fcl==0.7.0.11",
+  "matplotlib>=3.9,<4",
 ]
 
 [project.optional-dependencies]

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — Phase 4
+- Task 4.3: start/goal/IK 후보, tree/TCP 경로, 취소, 시간 한계, 원본 보존 재생과 관절 그래프 GUI.
+- 실제 FCL 우회·2축→6축 전환·프로젝트·무효화 포함 전체 150 tests 통과. 독립 배포는 다음 Task.
 - Task 4.2: 명시적 속도/가속도 한계, rest-to-rest 5차 시간 보간, analytic extrema와 전체 경로 재검증.
 - 정지/중복 q, 배율/출처/context/profile 결합 및 위조된 시간값 거부. 경로/궤적 17 tests 통과.
 - 사용자 승인으로 Phase 4 시작. RRT-Connect, 검사된 shortcut과 전체 경로 재검증.

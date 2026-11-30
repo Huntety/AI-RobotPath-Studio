@@ -55,12 +55,12 @@ def main(argv: list[str] | None = None) -> int:
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
 
-    from robotstudio_ai.gui.planning_workbench import PlanningWorkbench
+    from robotstudio_ai.gui.motion_workbench import MotionWorkbench
 
     app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setApplicationName("RobotStudio AI")
     try:
-        window = PlanningWorkbench(settings, model)
+        window = MotionWorkbench(settings, model)
     except Exception:
         logging.exception("GUI initialisation failed")
         return 3
@@ -129,7 +129,47 @@ def main(argv: list[str] | None = None) -> int:
             window.check_edge()
             wait_for_io()
             assert window.edge_report is not None and window.edge_report.complete
-            window.tabs.setCurrentIndex(3)
+            document = window.scene.document
+            table = document.objects[0]
+            pair = tuple(sorted((f"link:{model.root_link}", f"object:{table.id}")))
+            policy = document.collision.model_copy(update={"allowed_pairs": (pair,)})
+            window.scene.replace(
+                document.model_copy(update={"collision": policy}),
+                "Smoke: explicit table/base mounting allowance",
+            )
+            window.use_preview_limits()
+            window.capture_motion_state("start")
+            window.set_joint(0, window.q[0] + 0.04)
+            window.capture_motion_state("goal")
+            window.plan_path()
+            wait_for_io()
+            assert window.motion_plan is not None and window.motion_plan.success
+            window.create_trajectory()
+            wait_for_io()
+            assert window.trajectory_validation is not None and window.trajectory_validation.valid
+            preview_snapshot = window.scene.document
+            preview_token = window.scene.token()
+            window.tabs.setCurrentIndex(window.motion_tab)
+            window.motion.pages.setCurrentIndex(2)
+            window.seek_preview(window.motion_trajectory.duration_s * 0.5)
+            state = window.motion_trajectory.evaluate(window.motion_trajectory.duration_s * 0.5)
+            preview_fk = window.solver.forward(
+                window.model, state.positions, window.tool_link, window.base, window.tool_offset
+            )
+            for (link, _), actor in window.viewport.actors.items():
+                np.testing.assert_allclose(actor.user_matrix, preview_fk.links[link], atol=1e-12)
+            window.stop_preview()
+            assert window.scene.document == preview_snapshot and window.scene.is_current(
+                preview_token
+            )
+            window.show_motion_plots()
+            app.processEvents()
+            assert window.plot_dialog is not None and window.plot_dialog.isVisible()
+            if args.screenshot:
+                graph_path = args.screenshot.with_name(args.screenshot.stem + "-joint-plots.png")
+                graph_path.parent.mkdir(parents=True, exist_ok=True)
+                assert window.plot_dialog.grab().save(str(graph_path.resolve()))
+            window.plot_dialog.close()
             app.processEvents()
             if args.screenshot:
                 args.screenshot.parent.mkdir(parents=True, exist_ok=True)
@@ -146,6 +186,12 @@ def main(argv: list[str] | None = None) -> int:
                 ik_solved=True,
                 collision_complete=True,
                 edge_complete=True,
+                path_validated=True,
+                trajectory_validated=True,
+                preview_preserved_scene=True,
+                joint_graph_rendered=True,
+                planned_waypoints=len(window.motion_plan.path.waypoints),
+                trajectory_duration_s=window.motion_trajectory.duration_s,
                 tcp_m=window.fk.tcp[:3, 3].tolist(),
                 render_window=window.viewport.plotter.render_window.GetClassName(),
             )
