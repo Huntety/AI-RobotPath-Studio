@@ -1,14 +1,15 @@
 # RobotStudio AI
 
-**Windows 산업용 로봇 OLP 개발 플랫폼 · 안정 버전 0.3.0 · Phase 4 Task 4.1~4.2 완료**
+**Windows 산업용 로봇 OLP 개발 플랫폼 · 개발 버전 0.4.0 · Phase 4 GUI 완료·독립 배포 검증 중**
 
-최종 갱신: 2026-11-30 (Asia/Seoul)
+최종 갱신: 2026-12-01 (Asia/Seoul)
 
 HITBOT Z-Arm S922의 공식 CAD를 표시하고, 작업환경을 구성하며,
 목표 TCP의 관절 자세와 로봇·환경·부착물의 충돌을 검사하는 프로그램입니다.
 RRT-Connect 장애물 회피 경로와 검사된 shortcut을 핵심 API로 추가했습니다.
 속도·가속도 한계 내 5차 시간 궤적과 재검증도 핵심 API에 연결했습니다.
-GUI/재생은 진행 중이며 현재 실행 파일은 이전 Phase 3의 0.3.0입니다.
+시작/목표, 탐색 tree/TCP 경로, 시간 재생과 관절 그래프 GUI를 연결했습니다.
+현재 dist 실행 파일은 이전 Phase 3의 0.3.0이며 새 독립 배포본을 검증 중입니다.
 
 > S922는 CAD 조립 자세 기준 상대각 모델입니다. 제어기 영점·방향·실제 관절 한계는
 > 미보정이며, 실제 로봇 연결·구동 기능은 없습니다.
@@ -29,7 +30,7 @@ git clone --branch feature/phase-04-motion-planning https://github.com/Huntety/A
 | Phase 1 | URDF·FK·관절/TCP GUI·공식 S922 CAD | 완료 |
 | Phase 2 | 작업환경 객체·3D 편집·프로젝트·Undo/Redo | 완료 |
 | Phase 3 | IK·Jacobian·특이점·충돌/거리·중간 구간·GUI | **완료, 0.3.0** |
-| Phase 4 | 장애물 회피 경로·가감속 궤적·재검증 | 사용자 승인, 경로·시간 궤적 핵심 완료·GUI 진행 |
+| Phase 4 | 장애물 회피 경로·가감속 궤적·재검증 | 사용자 승인, 경로·시간 궤적·GUI 완료, 독립 배포 검증 중 |
 | Phase 5~6 | 파지·Pick & Place·시뮬레이션 | 예정 |
 | Phase 7~9 | 제조사 변환·LLM 작업 명세·MVP 검증 | 예정 |
 
@@ -105,7 +106,8 @@ wheel 빌드:
 
 ## 검증 결과
 
-Task 4.2: 경로·시간 궤적 관련 **17 passed (7.95초)**, Ruff 통과.
+Task 4.3: 전체 **150 passed (36.957초)**, 실패/오류/skip 0, Ruff/pip check 통과.
+실제 GUI 재생/원본·Undo 보존/설정 복원/취소/입력 변경/2축→6축 모델 전환을 포함합니다.
 속도/가속도 extrema·독립 미분·조작된 시간/잘못된 경로/변경 입력·S922 preview도 검증했습니다.
 실제 FCL 장애물 우회/시드/모든 구간/예산·취소/저장·무효화 검증을 포함합니다.
 아래 전체/배포 결과는 이전 Phase 3의 기록입니다.
@@ -159,7 +161,7 @@ OpenCascade는 변환용이며 GUI 실행 파일에는 포함하지 않습니다
   rank/condition은 0.25m 특성 길이로 가중한 6D Jacobian 진단입니다.
 - 최대 1,000객체/100계층/100 Undo, 25,000 part 쌍/기본 3,000 구간 sample입니다.
   OBJ 재질은 가져오지 않으며 로봇 모델 전환은 Undo 이력을 초기화합니다.
-- 시간 궤적 핵심 API는 구현했고 재생 GUI는 진행 중입니다. 동역학·파지·자동 작업·LLM·제조사 코드 출력·장비 연결은 미구현입니다.
+- 경로·시간 궤적·재생 GUI를 구현했습니다. 동역학·파지·자동 작업·LLM·제조사 코드 출력·장비 연결은 미구현입니다.
   다른 Windows/GPU의 배포본 실행도 별도 확인이 필요합니다.
 
 ## 문서와 다음 작업
@@ -173,6 +175,6 @@ OpenCascade는 변환용이며 GUI 실행 파일에는 포함하지 않습니다
 - [알려진 문제](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-04-motion-planning/docs/known_issues.md) · [환경](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-04-motion-planning/docs/environment.md)
 - [S922 CAD 출처·보정 한계](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-04-motion-planning/docs/s922_cad.md) · [개발 규칙](https://github.com/Huntety/AI-RobotPath-Studio/blob/feature/phase-04-motion-planning/AGENTS.md)
 
-Phase 4를 승인받아 진행 중입니다. 다음은 시작/목표·탐색 tree·시간 재생·관절 그래프 GUI와 배포입니다.
+Phase 4를 승인받아 진행 중입니다. 다음은 Windows/wheel 0.4.0 독립 배포와 최종 CI·태그 검증입니다.
 작업 완료마다 README를 현재 상태로 다시 작성하고 main의 README도 즉시 갱신합니다.
 비밀정보·회사 장면·제조사 CAD·빌드 산출물은 업로드하지 않습니다.
