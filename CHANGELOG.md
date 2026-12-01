@@ -1,13 +1,16 @@
 # Changelog
 
-## Unreleased — Phase 4
+## 0.4.0 — Phase 4 (2026-12-01)
+- Task 4.4: 전체 151 tests(38.572s), Windows/wheel 0.4.0 독립 검증 통과.
+- 경로/tree/환경 전체 화면 맞춤과 재생 슬라이더의 엄격한 시간 끝점을 보완·검증.
+- 독립본의 경로/궤적/원본 보존/관절 그래프, wheel의 경로/시간화/재검증 검사 추가.
 - Task 4.3: start/goal/IK 후보, tree/TCP 경로, 취소, 시간 한계, 원본 보존 재생과 관절 그래프 GUI.
-- 실제 FCL 우회·2축→6축 전환·프로젝트·무효화 포함 전체 150 tests 통과. 독립 배포는 다음 Task.
+- 실제 FCL 우회·2축→6축 전환·프로젝트·무효화 포함 전체 150 tests 통과.
 - Task 4.2: 명시적 속도/가속도 한계, rest-to-rest 5차 시간 보간, analytic extrema와 전체 경로 재검증.
 - 정지/중복 q, 배율/출처/context/profile 결합 및 위조된 시간값 거부. 경로/궤적 17 tests 통과.
 - 사용자 승인으로 Phase 4 시작. RRT-Connect, 검사된 shortcut과 전체 경로 재검증.
 - start/goal/옵션 저장, scene/model context, 예산/취소 및 모델 교체 setup 초기화.
-- 실제 FCL 장애물 우회와 관련 37 tests 통과. 궤적/GUI/배포는 후속 Task.
+- 실제 FCL 장애물 우회와 관련 37 tests 통과.
 
 ## 0.3.0 — Phase 3 (2026-11-30)
 - CAD visual 근사를 링크 단위 solid로 합쳐 재질별 표면 사이의 내부 충돌 누락을 수정.

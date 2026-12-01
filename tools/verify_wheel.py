@@ -45,6 +45,16 @@ checker = FCLSceneChecker(model,scene,manager.token())
 assert checker.check([0]*6).clear
 assert checker.check_edge([0]*6,[.01,0,0,0,0,0]).clear
 assert BoundedIK().solve(model,matrix_pose(actual.tcp),[0]*6,robot.tool_link).success
+from robotstudio_ai.core.motion_planning import RRTConnectPlanner, validate_path
+from robotstudio_ai.core.trajectory import (QuinticTimeParameterizer,
+    preview_motion_limits, validate_trajectory)
+plan=RRTConnectPlanner().plan(model,scene,manager.token(),[0]*6,[.1,0,0,0,0,0])
+assert plan.success and plan.validation.valid
+assert validate_path(plan.path,model,scene,manager.token()).valid
+trajectory=QuinticTimeParameterizer().parameterize(plan.path,model,preview_motion_limits(model))
+assert validate_trajectory(trajectory,model,scene,manager.token(),expected_path=plan.path).valid
+assert trajectory.duration_s>0
+assert trajectory.evaluate(trajectory.duration_s).positions==(.1,0,0,0,0,0)
 file=Path(sys.argv[1])/'scene.rsai'
 save_project(file,SceneProject(scene=scene))
 assert load_project(file,Path(sys.argv[1])/'assets').scene == scene

@@ -2,20 +2,27 @@
 
 기준일: 2026-12-01 (Asia/Seoul)
 
-## Phase 4: Task 4.1~4.3 완료 / 4.4 배포 검증
+## Phase 4: Task 4.1~4.4 완료 (0.4.0)
 - 사용자 다음 Phase 진행 승인. feature/phase-04-motion-planning에서 진행한다.
 - 관절 RRT-Connect/checked shortcut/최종 전체 edge 재검증/예산·취소/context 구현.
 - MotionSetup의 시작·목표·옵션을 저장하고 모델 변경 시 초기화한다.
 - 초기 headless 106 passed (11.11s), Scene/setup 보완 후 관련 37 passed (6.05s), Ruff 통과.
 - 명시적 속도/가속도 한계와 5차 time scaling, extrema/profile/context/모든 edge 재검증 구현.
-- 경로·궤적 관련 17 passed (7.95s), Ruff 통과. 다음: GUI/재생/관절 그래프/배포.
+- 경로·궤적 관련 17 passed (7.95s), Ruff 통과.
 - GUI start/goal/tree/취소/시간 한계/재생/관절 그래프 구현. 전체 150 passed (36.957s).
 - 재생은 원본 Scene/dirty/Undo를 보존하고 입력 변경/다른 관절 수 모델 전환 때 복원한다.
-- 다음: Windows/wheel 0.4.0 독립 실행 및 최종 배포/문서/Git/CI/tag.
-- 현재 Windows 실행 파일은 0.3.0이다. Phase 4 배포본은 최종 통합 때 생성한다.
+- 경로/tree/환경 화면 맞춤과 정확한 재생 끝점 보완 후 최종 전체 151 passed (38.572s).
+- 실패/오류/skip 0. Ruff check/format/pip check 통과. Matplotlib Qt deprecation 경고 8건.
+- Windows 0.4.0: Python/venv/Qt 경로 없는 외부 cwd에서 S922/13 actors/5객체,
+  편집/저장·복원/IK/충돌/구간/경로/궤적/원본 보존 재생/관절 그래프 통과.
+- wheel 0.4.0: 소스 경로 없는 별도 폴더의 자원/FK/IK/FCL/경로/시간화/재검증/.rsai 통과.
+- EXE 25,666,200 bytes, 폴더 608,654,226 bytes. hash/성능/상세는 docs/phase_04.md 참조.
+- Task 4.1 5739a81, 4.2 c6e8fa0, 4.3 a89584a Push/원격 확인.
+  최종 SHA는 이 문서를 포함한 Commit/v0.4.0으로 식별한다. PR #6은 main 병합 대기다.
+- main에는 README만 직접 반영한다. 최종 Push/CI/tag 결과는 완료 보고 및 원격 refs/Actions 참조.
 - S922 속도·가속도는 미확정이며 제조사 사양으로 채우지 않는다. Phase 5는 승인 전이다.
 
-## Phase 3: Task 3.1~3.4 구현·검증 완료 (0.3.0)
+## 이전 기록 — Phase 3: Task 3.1~3.4 구현·검증 완료 (0.3.0)
 - 사용자 Phase 3 시작 승인. feature/phase-03-kinematics-collision에서 진행한다.
 - Jacobian/수치 IK/관절 한계/특이점 핵심 구현, 관련 36 tests 통과(2.37s), Ruff 통과.
 - FCL 자기·환경·부착물 충돌/거리/중간 구간 핵심 구현. headless 99 passed (7.25s).

@@ -158,6 +158,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             for (link, _), actor in window.viewport.actors.items():
                 np.testing.assert_allclose(actor.user_matrix, preview_fk.links[link], atol=1e-12)
+            window._seek_slider(10000)
+            assert window._preview_time == window.motion_trajectory.duration_s
             window.stop_preview()
             assert window.scene.document == preview_snapshot and window.scene.is_current(
                 preview_token

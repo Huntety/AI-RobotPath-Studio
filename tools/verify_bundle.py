@@ -43,6 +43,14 @@ assert outcome.get("scene_edit_undo_redo") is True, outcome
 assert outcome.get("ik_solved") is True, outcome
 assert outcome.get("collision_complete") is True, outcome
 assert outcome.get("edge_complete") is True, outcome
+assert outcome.get("path_validated") is True, outcome
+assert outcome.get("trajectory_validated") is True, outcome
+assert outcome.get("preview_preserved_scene") is True, outcome
+assert outcome.get("joint_graph_rendered") is True, outcome
+assert outcome.get("planned_waypoints", 0) >= 2, outcome
+assert outcome.get("trajectory_duration_s", 0) > 0, outcome
+graph = screenshot.with_name(screenshot.stem + "-joint-plots.png")
+assert graph.stat().st_size > 10000
 for name in ("ccd.dll", "octomap.dll", "octomath.dll"):
     assert (exe.parent / "_internal" / "fcl" / name).is_file(), name
 for name in ("fcl-BSD.txt", "libccd-BSD.txt", "octomap-BSD.txt"):

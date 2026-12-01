@@ -44,10 +44,10 @@ def wait(qtbot, w):
     assert not w.errors, w.errors
 
 
-def plan_and_time(w, qtbot):
+def plan_and_time(w, qtbot, delta=0.2):
     w.use_preview_limits()
     w.capture_motion_state("start")
-    w.set_joint(0, 0.2)
+    w.set_joint(0, delta)
     w.capture_motion_state("goal")
     w.plan_path()
     wait(qtbot, w)
@@ -57,9 +57,10 @@ def plan_and_time(w, qtbot):
     assert w.trajectory_validation.valid
 
 
-def test_motion_ui_plan_validation_and_nonmutating_playback(motion, qtbot):
+@pytest.mark.parametrize("delta", [0.2, 0.02])
+def test_motion_ui_plan_validation_and_nonmutating_playback(motion, qtbot, delta):
     w = motion
-    plan_and_time(w, qtbot)
+    plan_and_time(w, qtbot, delta)
     before, token, dirty = w.scene.document, w.scene.token(), w.scene.dirty
     undo_label = w.scene.undo_label
     t = w.motion_trajectory.duration_s * 0.4
@@ -72,6 +73,15 @@ def test_motion_ui_plan_validation_and_nonmutating_playback(motion, qtbot):
         np.testing.assert_allclose(actor.user_matrix, fk.links[link], atol=1e-12)
     assert w.scene.document == before and w.scene.is_current(token)
     assert w.scene.dirty == dirty and w.scene.undo_label == undo_label
+    # .02 rad produces a duration whose multiply-then-divide slider conversion
+    # can round above the strict interval. The last slider position must be exact.
+    w._seek_slider(10000)
+    assert w._preview_time == w.motion_trajectory.duration_s
+    for (link, _), actor in w.viewport.actors.items():
+        endpoint = TreeKinematics().forward(
+            w.model, w.motion_trajectory.path.waypoints[-1], w.tool_link, w.base, w.tool_offset
+        )
+        np.testing.assert_allclose(actor.user_matrix, endpoint.links[link], atol=1e-12)
     w.stop_preview()
     assert not w.preview_active and w.joint_scroll.isEnabled()
     for (link, _), actor in w.viewport.actors.items():
@@ -234,6 +244,14 @@ def test_detour_tree_render_and_changing_joint_count_during_preview(
     w.plan_path()
     wait(qtbot, w)
     assert w.motion_plan.success and w._tree_actors and w._path_actors
+    renderer = w.viewport.plotter.renderer
+    width, height = w.viewport.plotter.render_window.GetSize()
+    for q in (w.motion_plan.path.waypoints[0], w.motion_plan.path.waypoints[-1]):
+        tip = w.solver.forward(w.model, q, w.tool_link, w.base, w.tool_offset).tcp[:3, 3]
+        renderer.SetWorldPoint(*tip, 1)
+        renderer.WorldToDisplay()
+        x, y, _ = renderer.GetDisplayPoint()
+        assert 0 < x < width and 0 < y < height
     w.create_trajectory()
     wait(qtbot, w)
     w.tabs.setCurrentIndex(w.motion_tab)

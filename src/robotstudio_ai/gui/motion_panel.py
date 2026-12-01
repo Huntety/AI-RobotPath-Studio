@@ -73,6 +73,8 @@ class MotionPanel(QWidget):
         self.show_tree = QCheckBox("탐색 tree 표시 · 최대 600 edge")
         self.show_tree.setChecked(True)
         layout.addWidget(self.show_tree)
+        self.fit = QPushButton("경로·탐색 tree·작업환경 화면 맞춤")
+        layout.addWidget(self.fit)
         layout.addStretch()
         layout = QVBoxLayout(timing)
         self.example = QPushButton("미리보기 예시 한계값 선택")

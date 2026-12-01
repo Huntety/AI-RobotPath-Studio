@@ -75,6 +75,7 @@ class MotionWorkbench(PlanningWorkbench):
         self._tree_actors = []
         self._path_actors = []
         self._tree_lines = []
+        self._motion_path_points = []
         self._motion_cancel = None
         self._motion_job_active = False
         self._refreshing_motion = False
@@ -114,6 +115,7 @@ class MotionWorkbench(PlanningWorkbench):
         self.motion.rate.currentIndexChanged.connect(self._rate_changed)
         self.motion.plot.clicked.connect(self.show_motion_plots)
         self.motion.show_tree.toggled.connect(self._show_tree_toggle)
+        self.motion.fit.clicked.connect(self.fit_motion)
         for field in (
             self.motion.seed,
             self.motion.step,
@@ -327,6 +329,7 @@ class MotionWorkbench(PlanningWorkbench):
         self.motion_samples = ()
         self._preview_time = 0.0
         self._tree_lines = []
+        self._motion_path_points = []
         self._clear_motion_geometry()
         self._motion_buttons()
         if self.plot_dialog is not None:
@@ -412,6 +415,8 @@ class MotionWorkbench(PlanningWorkbench):
             self._tree_lines = visuals[0]
             self._draw_tree()
             self._draw_path(visuals[1])
+            if result.success:
+                self.fit_motion()
             label = (
                 "전체 경로 검증 통과" if result.success else "탐색 미성공 · 경로 부재의 증명 아님"
             )
@@ -534,6 +539,7 @@ class MotionWorkbench(PlanningWorkbench):
         self._draw_tree()
 
     def _draw_path(self, points):
+        self._motion_path_points = points
         for actor in self._path_actors:
             self.viewport.plotter.remove_actor(actor, render=False)
         self._path_actors.clear()
@@ -559,6 +565,35 @@ class MotionWorkbench(PlanningWorkbench):
                         render=False,
                     )
                 )
+        self.viewport.plotter.render()
+
+    def fit_motion(self):
+        """Fit the actual world geometry and the bounded path/tree display."""
+        actors = [*self.viewport.actors.values(), *self.scene_view.actors.values()]
+        bounds = [a.bounds for a in actors if a.GetVisibility()]
+        points = list(self._motion_path_points)
+        if self.motion.show_tree.isChecked():
+            points.extend(point for a, b, _ in self._tree_lines for point in (a, b))
+        if points:
+            values = np.asarray(points)
+            bounds.append(
+                tuple(
+                    v
+                    for axis in range(3)
+                    for v in (values[:, axis].min() - 0.02, values[:, axis].max() + 0.02)
+                )
+            )
+        if not bounds:
+            return
+        data = np.asarray(bounds)
+        focused = tuple(
+            v for axis in range(3) for v in (data[:, axis * 2].min(), data[:, axis * 2 + 1].max())
+        )
+        renderer = self.viewport.plotter.renderer
+        renderer.view_isometric()
+        renderer.reset_camera(bounds=focused)
+        self.viewport.plotter.camera_set = True
+        renderer.ResetCameraClippingRange()
         self.viewport.plotter.render()
 
     def _valid_preview(self):
@@ -684,7 +719,7 @@ class MotionWorkbench(PlanningWorkbench):
     def _seek_slider(self, value):
         self.pause_preview()
         if self.motion_trajectory is not None:
-            self.seek_preview(self.motion_trajectory.duration_s * value / 10000)
+            self.seek_preview(self.motion_trajectory.duration_s * (value / 10000))
 
     def _rate_changed(self, _):
         if self.preview_timer.isActive():
